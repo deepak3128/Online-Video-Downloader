@@ -83,6 +83,7 @@ def read_token(token: str):
 # --------------------------------------------------------------------------- #
 cache_lock = threading.Lock()
 parse_cache = {}  # video_id -> (ts, data)
+file_cache = {}  # download key -> Path of finished file (repeat downloads are instant)
 tasks = {}  # task_id -> dict(status, progress, path, filename, cancelled, info)
 tasks_lock = threading.Lock()
 limit_lock = threading.Lock()
@@ -337,14 +338,27 @@ def run_task(task_id: str, payload: dict):
         filename = f"{title} ({q}).mp4"
         postprocessors = [{"key": "FFmpegVideoRemuxer", "preferedformat": "mp4"}] if FFMPEG_EXE else []
         fmt = payload.get("sel") or "best"
+    # Parallel DASH fragment downloads: YouTube throttles a single
+    # connection, so fetching fragments sequentially is very slow.
+    # Tune with VIDS_SAVE_CONCURRENT_FRAGMENTS (0 = sequential).
+    concurrent = int(os.environ.get("VIDS_SAVE_CONCURRENT_FRAGMENTS", "8"))
     opts = {
         "quiet": True, "no_warnings": True, "socket_timeout": 30, "retries": 3,
+        "concurrent_fragment_downloads": concurrent,
+        "http_chunk_size": 10485760,
         "outtmpl": str(tdir / "%(title).120B.%(ext)s"),
         "format": fmt,
         "merge_output_format": "mp4",
         "postprocessors": postprocessors,
         "noplaylist": True,
     }
+    # Optional aria2c multi-connection downloader if installed and requested
+    # (much faster, but progress reporting is coarse while it runs).
+    if os.environ.get("VIDS_SAVE_USE_ARIA2C") == "1":
+        import shutil as _sh
+        if _sh.which("aria2c"):
+            opts["external_downloader"] = "aria2c"
+            opts["external_downloader_args"] = ["-x16", "-s16", "-j16", "-k1M"]
     if FFMPEG_EXE:
         opts["ffmpeg_location"] = FFMPEG_EXE
 
@@ -356,9 +370,23 @@ def run_task(task_id: str, payload: dict):
                 total = d.get("total_bytes_estimate") or d.get("total_bytes") or 0
                 done = d.get("downloaded_bytes") or 0
                 if total:
-                    t["progress"] = max(1, min(99, int(done * 100 / total)))
+                    pct = max(1, min(99, int(done * 100 / total)))
+                    t["progress"] = max(t.get("progress", 1), pct)
 
     opts["progress_hooks"] = [hook]
+
+    # Finished-file cache: repeat downloads of the same format skip the
+    # YouTube download entirely (like the original's "Fast" cache rows).
+    cache_key = hashlib.sha256(json.dumps(
+        {k: payload.get(k) for k in ("u", "sel", "kind", "ext", "abr")},
+        sort_keys=True).encode()).hexdigest()
+    with cache_lock:
+        cached = file_cache.get(cache_key)
+    if cached and Path(cached).is_file():
+        with tasks_lock:
+            t.update(status="success", progress=100, path=str(cached), filename=filename)
+        return
+
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(payload["u"], download=True)
@@ -368,6 +396,8 @@ def run_task(task_id: str, payload: dict):
             raise RuntimeError("no output file produced")
         # prefer the requested filename-ish / largest file
         produced = max(files, key=lambda p: p.stat().st_size)
+        with cache_lock:
+            file_cache[cache_key] = produced
         with tasks_lock:
             t.update(status="success", progress=100, path=str(produced), filename=filename)
     except Exception as e:
@@ -456,14 +486,20 @@ class Handler(BaseHTTPRequestHandler):
             fpath = Path(t["path"])
             if not fpath.is_file():
                 return self.send_json({"status": 0, "msg": "file gone"}, 404)
-            data = fpath.read_bytes()
+            size = fpath.stat().st_size
             self.send_response(200)
             self.send_header("Content-Type", mimetypes.guess_type(str(fpath))[0] or "application/octet-stream")
             fn = urllib.parse.quote(t.get("filename") or fpath.name)
             self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{fn}")
-            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Content-Length", str(size))
             self.end_headers()
-            self.wfile.write(data)
+            # stream from disk in chunks (never load a whole video into RAM)
+            with open(fpath, "rb") as fh:
+                while True:
+                    chunk = fh.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
             return
         # static frontend / SPA fallback
         rel = path.lstrip("/")

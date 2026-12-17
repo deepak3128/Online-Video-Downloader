@@ -95,7 +95,18 @@ Open http://127.0.0.1:8765/youtube-video-downloader-8hs , paste a YouTube
 link (paste auto-submits), pick a format, and download.
 
 Env vars: `HOST`, `PORT`, `VIDS_SAVE_DAILY_LIMIT`, `VIDS_SAVE_CACHE_TTL`,
-`VIDS_SAVE_TASK_DIR`, `VIDS_SAVE_UPLOAD_DIR`, `VIDS_SAVE_TOKEN_SECRET`.
+`VIDS_SAVE_TASK_DIR`, `VIDS_SAVE_UPLOAD_DIR`, `VIDS_SAVE_TOKEN_SECRET`,
+`VIDS_SAVE_CONCURRENT_FRAGMENTS` (default 8; parallel DASH fragment
+downloads — YouTube throttles single connections), `VIDS_SAVE_USE_ARIA2C=1`
+(use aria2c multi-connection downloader if installed).
+
+Download speed notes: adaptive formats are downloaded **to this server**
+(concurrently, in fragments) and then streamed to you, so your speed is
+capped by the slower of YouTube→server and server→you. Finished files are
+cached in memory, so repeat downloads of the same format are served
+instantly from disk, like the original's "Fast" cache rows. For maximum
+speed deploy on a host with fast bandwidth close to YouTube's CDN, and/or
+install `aria2c` and set `VIDS_SAVE_USE_ARIA2C=1`.
 
 Note: downloading copyrighted content may violate YouTube's Terms of
 Service and local law — this is a technical clone for learning/local use.
