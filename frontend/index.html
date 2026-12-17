@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title id="page-title">Free YouTube Video Downloader - Download YouTube Videos HD</title>
+<meta name="description" content="Download YouTube videos easily with VidsSave. Save videos in HD, Full HD, or MP3 format. Fast, free, and secure downloads to your device without installing any apps or creating an account."/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<link rel="stylesheet" href="/style.css"/>
+</head>
+<body>
+<div id="toast-region" aria-label="Notifications alt+T"></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-top">
+      <a class="logo" href="/youtube-video-downloader-8hs" aria-label="VidsSave.com">
+        <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.2L21 9.3l-5 4.4 1.5 6.5L12 16.9 6.5 20.2 8 13.7 3 9.3l6.6-.1z" fill="#00c246"/></svg></span>
+        <span class="logo-text">VidsSave<b>.com</b></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation" id="main-nav"><!-- filled by JS --></nav>
+      <div class="lang-wrap">
+        <button id="lang-btn" type="button" aria-expanded="false" aria-haspopup="true">
+          <svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#2d3436" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z" fill="none" stroke="#2d3436" stroke-width="1.8"/></svg>
+          <span id="lang-label">English</span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="#2d3436" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+        <div id="lang-menu" class="lang-menu" hidden></div>
+      </div>
+    </div>
+    <nav class="breadcrumb" aria-label="breadcrumb">
+      <ol>
+        <li><a href="/youtube-video-downloader-8hs">Home</a></li>
+        <li aria-hidden="true">&gt;</li>
+        <li id="crumb-current" aria-current="page">YouTube Video Downloader</li>
+      </ol>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ======================= hero / download panel ======================= -->
+  <section class="panel" id="top-panel">
+    <div class="panel-inner">
+      <div class="hero-head">
+        <div class="brand-word" aria-hidden="true">Vids<b>Save</b>.com</div>
+        <h1 id="hero-h1">YouTube Video Downloader</h1>
+        <h2 id="hero-h2">Download YouTube Videos Online Free</h2>
+      </div>
+
+      <div class="input-row" id="input-row">
+        <button type="button" id="input-icon-btn" class="input-icon" aria-label="Clear">
+          <svg id="icon-globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#00c246" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z" fill="none" stroke="#00c246" stroke-width="1.8"/></svg>
+          <svg id="icon-clear" viewBox="0 0 24 24" hidden aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#999" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+        <input id="url-input-wrapper" type="text" placeholder="Paste YouTube video link" spellcheck="false" autocomplete="off" aria-label="Paste YouTube video link"/>
+        <button id="main-download-btn" type="button">
+          <svg viewBox="0 0 24 26" aria-label="download icon" role="img"><path d="M12 2v13m0 0L6.5 9.5M12 15l5.5-5.5M4 20h16v3H4z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="main-download-label">Download</span>
+        </button>
+        <!-- empty-url alert popover -->
+        <div id="empty-alert" class="empty-alert" hidden>
+          <button type="button" class="empty-alert-close" id="empty-alert-close" aria-label="Close">×</button>
+          <div class="empty-alert-text">⚠️ <span id="empty-alert-msg">Please enter the URL</span> ⚠️</div>
+          <div class="empty-alert-example">e.g. <span id="empty-alert-link" class="example-link" role="button" tabindex="0">https://www.youtube.com/watch?v=sd21Igx4HtA</span></div>
+        </div>
+      </div>
+
+      <!-- state 1: loading -->
+      <div id="state-loading" class="state-loading" hidden>
+        <div class="loading-bar-wrap">
+          <div class="loading-bar"><div class="loading-bar-fill" id="loading-bar-fill"></div></div>
+          <div class="loading-text" id="loading-text">Loading...</div>
+        </div>
+        <div class="loading-mobile">
+          <div class="loading-mobile-card">
+            <div class="ripple-box"><span></span><span></span><span></span></div>
+            <div class="skeleton-row"><span class="sk sk-60"></span><span class="sk sk-30"></span></div>
+            <div class="skeleton-row spread"><span id="loading-mobile-status">Checking link validity...</span><span id="loading-mobile-pct" class="pct">0%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- state 2: error -->
+      <div id="state-error" class="state-error" hidden>
+        <div class="error-desktop">
+          <div class="error-icon" aria-hidden="true">⬇<span>!</span></div>
+          <div class="error-text"><span id="error-msg">get resource failed</span>, <a href="#" id="error-retry">please retry</a></div>
+        </div>
+        <div class="error-mobile">
+          <div class="error-mobile-icon" aria-hidden="true">🔗</div>
+          <div class="error-mobile-text">Video parsing failed</div>
+          <button type="button" id="error-retry-mobile" class="retry-btn">Please try again</button>
+        </div>
+      </div>
+
+      <!-- state 3: result -->
+      <section id="state-result" class="result-panel" hidden>
+        <div class="result-inner">
+          <div class="result-left">
+            <div class="preview-box" id="preview-box">
+              <iframe id="preview-frame" title="youtube preview" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe>
+              <img id="preview-thumb" alt="video thumbnail" hidden/>
+            </div>
+            <div class="result-title-mobile">
+              <div class="result-title" id="result-title-mobile"></div>
+              <div class="duration-chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#2d3436" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="#2d3436" stroke-width="1.8" stroke-linecap="round"/></svg><span id="result-duration-mobile"></span></div>
+            </div>
+            <div class="result-title-desktop">
+              <div class="result-title clamp" id="result-title"></div>
+              <div class="title-row">
+                <div class="duration-chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#2d3436" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="#2d3436" stroke-width="1.8" stroke-linecap="round"/></svg><span id="result-duration"></span></div>
+                <button type="button" id="title-toggle" class="title-toggle" hidden>Show More</button>
+              </div>
+            </div>
+          </div>
+          <div class="result-right">
+            <div id="result-groups"></div>
+            <button type="button" id="show-more-btn" class="show-more" hidden>Show More</button>
+            <div id="result-nodata" class="no-data" hidden>
+              <div class="no-data-icon" aria-hidden="true">∅</div>
+              <div>No Data</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- keyword search results (hot list) -->
+      <div id="search-results" class="search-results" hidden>
+        <div class="search-grid" id="search-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= supported platforms ======================= -->
+  <section class="section" id="platforms">
+    <h2>Supported Platforms</h2>
+    <p class="section-sub">Download videos from your favorite social media and video platforms</p>
+    <div class="cards-grid" id="platform-cards"></div>
+  </section>
+
+  <!-- ======================= how to use ======================= -->
+  <section class="section" id="how-to">
+    <h2>How to Use</h2>
+    <div class="steps-row">
+      <div class="step-card"><div class="step-num">Step 1 : Copy YouTube video link</div><p>Navigate to your desired video and copy the URL from the browser address bar.</p></div>
+      <div class="step-card"><div class="step-num">Step 2 : Paste to VidsSave</div><p>Open VidsSave and paste the YouTube link into our search input field.</p></div>
+      <div class="step-card"><div class="step-num">Step 3 : Hit Download</div><p>Click download to scan the video and reveal all available YouTube video download options.</p></div>
+      <div class="step-card"><div class="step-num">Step 4 : Choose format &amp; quality</div><p>Select your preferred format (MP4, MP3, etc.) and high-quality resolution for YouTube video download.</p></div>
+      <div class="step-card"><div class="step-num">Step 5 : Save instantly</div><p>Click the final download button and your file will start downloading to your device immediately.</p></div>
+    </div>
+  </section>
+
+  <!-- ======================= what you can download ======================= -->
+  <section class="section" id="what">
+    <h2>What You Can Download with VidsSave YouTube Downloader</h2>
+    <div class="cards-grid three">
+      <div class="info-card"><div class="info-icon">🎬</div><h3>Full Videos</h3><p>Download YouTube videos in multiple resolutions: 144p up to 1080p, and even higher when available.</p></div>
+      <div class="info-card"><div class="info-icon">🎵</div><h3>Audio Only</h3><p>Convert any YouTube video into high-quality MP3s- Ideal for music, podcasts, or sound clips.</p></div>
+      <div class="info-card"><div class="info-icon">🩳</div><h3>Shorts</h3><p>YouTube short video download with ease.</p></div>
+    </div>
+  </section>
+
+  <!-- ======================= FAQ ======================= -->
+  <section class="section" id="faq">
+    <h2>FAQ</h2>
+    <div class="faq-list" id="faq-list"></div>
+  </section>
+
+  <!-- ======================= download guide ======================= -->
+  <section class="section" id="guide">
+    <h2>Download Guide</h2>
+    <p class="section-sub">Find fixes, walkthroughs, and working steps for common YouTube download tasks.</p>
+    <div class="guide-links">
+      <a href="#" data-guide>Why Can't I Download YouTube Videos?</a>
+      <a href="#" data-guide>How to Download YouTube Shorts</a>
+      <a href="#" data-guide>How to Extract Audio from YouTube Video</a>
+      <a href="#" data-guide>Why Is There No Sound After Downloading YouTube Video?</a>
+    </div>
+  </section>
+
+  <!-- ======================= fastest way ======================= -->
+  <section class="section" id="fastest">
+    <h2>The Fastest Way: One Click YouTube Downloads</h2>
+    <div class="steps-row three">
+      <div class="step-card"><div class="step-num">Step 1: Open the YouTube Video</div><p>Go to YouTube and find the video you would like to download.</p></div>
+      <div class="step-card"><div class="step-num">Step 2: Add “vids” Before the YouTube URL</div><p>In the address bar, simply type “vids” right before YouTube URL to start the download process.</p></div>
+      <div class="step-card"><div class="step-num">Step 3: Get Redirected Instantly</div><p>Hit Enter, and you will be instantly directed to VidsSave — where various download options are ready for you.</p></div>
+    </div>
+    <p class="trick-note">Try it on this clone: open <code id="trick-url"></code> — it auto-parses the video, just like the original.</p>
+  </section>
+</main>
+
+<!-- ======================= footer ======================= -->
+<footer class="site-footer">
+  <div class="footer-inner" id="footer-columns"></div>
+  <div class="footer-bottom">All rights reserved © 2026</div>
+</footer>
+
+<!-- floating buttons -->
+<div class="floating-btns">
+  <button type="button" id="share-btn" class="float-btn" aria-label="share">
+    <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6" fill="none" stroke="#2d3436" stroke-width="1.8"/><circle cx="17" cy="6" r="2.6" fill="none" stroke="#2d3436" stroke-width="1.8"/><circle cx="17" cy="18" r="2.6" fill="none" stroke="#2d3436" stroke-width="1.8"/><path d="M8.3 10.8l6.4-3.6M8.3 13.2l6.4 3.6" stroke="#2d3436" stroke-width="1.8"/></svg>
+  </button>
+  <button type="button" id="feedback-btn" class="float-btn" aria-label="feedback">
+    <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="#2d3436" stroke-width="1.8" stroke-linejoin="round"/></svg>
+  </button>
+</div>
+
+<!-- ======================= download popup ======================= -->
+<div id="dl-overlay" class="modal-overlay" hidden>
+  <div class="dl-modal" role="dialog" aria-modal="true" aria-labelledby="dl-title">
+    <button type="button" class="modal-close" id="dl-close" aria-label="Close">×</button>
+    <!-- running -->
+    <div id="dl-running">
+      <div class="dl-modal-title" id="dl-title">Preparing your video — just a moment</div>
+      <div class="dl-modal-sub">Please do not close this page until the download starts</div>
+      <div class="dl-info">
+        <div class="dl-thumb" id="dl-thumb-run"></div>
+        <div class="dl-meta">
+          <div class="dl-meta-title" id="dl-meta-title-run"></div>
+          <div class="dl-meta-duration" id="dl-meta-duration-run"></div>
+          <div class="dl-meta-type"><span class="dl-type-icon" aria-hidden="true">⬇</span><span id="dl-meta-type-run"></span></div>
+        </div>
+      </div>
+      <div class="dl-progress"><div class="dl-progress-fill" id="dl-progress-fill"><span class="rocket" id="dl-rocket" aria-hidden="true">🚀</span></div></div>
+      <div class="dl-fast-link" id="dl-fast-link-run" hidden></div>
+    </div>
+    <!-- success -->
+    <div id="dl-success" hidden>
+      <div class="dl-modal-title" id="dl-success-title">Your video is ready for downloading!</div>
+      <a id="dl-now-btn" class="dl-now-btn" href="#" target="_blank" rel="noreferrer">Download Now</a>
+      <div class="dl-fast-link" id="dl-fast-link" hidden></div>
+      <div class="dl-info success-info">
+        <div class="dl-thumb" id="dl-thumb-ok"></div>
+        <div class="dl-meta">
+          <div class="dl-meta-title" id="dl-meta-title-ok"></div>
+          <div class="dl-meta-duration" id="dl-meta-duration-ok"></div>
+          <div class="dl-meta-type"><span class="dl-type-icon" aria-hidden="true">⬇</span><span id="dl-meta-type-ok"></span></div>
+        </div>
+      </div>
+    </div>
+    <!-- failed -->
+    <div id="dl-failed" hidden>
+      <div class="dl-modal-title">Download Failed!</div>
+      <div class="dl-failed-actions">
+        <button type="button" id="dl-retry-btn" class="dl-retry-btn">Retry</button>
+        <button type="button" id="dl-other-btn" class="dl-other-btn">Other resolutions</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= daily-limit popup ======================= -->
+<div id="limit-overlay" class="modal-overlay" hidden>
+  <div class="dl-modal limit-modal" role="dialog" aria-modal="true">
+    <button type="button" class="modal-close" id="limit-close" aria-label="Close">×</button>
+    <div class="dl-modal-title">Download limit reached</div>
+    <p class="limit-text">Each user can only download 10 files per day. Please try again tomorrow.</p>
+    <button type="button" id="limit-ok" class="dl-now-btn limit-ok">OK</button>
+  </div>
+</div>
+
+<!-- ======================= feedback modal ======================= -->
+<div id="fb-overlay" class="modal-overlay" hidden>
+  <div class="dl-modal fb-modal" role="dialog" aria-modal="true" aria-labelledby="fb-title">
+    <button type="button" class="modal-close" id="fb-close" aria-label="Close">×</button>
+    <div class="dl-modal-title" id="fb-title">Feedback</div>
+    <label class="fb-label">Please enter your email
+      <input id="fb-email" type="email" placeholder="you@example.com"/>
+    </label>
+    <label class="fb-label">Please enter your opinion
+      <textarea id="fb-content" rows="4"></textarea>
+    </label>
+    <div class="fb-images" id="fb-images"></div>
+    <button type="button" id="fb-add-img" class="fb-add-img">+ Attach image (max 5MB)</button>
+    <input type="file" id="fb-file-input" accept="image/*" hidden/>
+    <button type="button" id="fb-submit" class="dl-now-btn fb-submit">Confirm</button>
+  </div>
+</div>
+
+<!-- hidden turnstile mount point (original site renders its widget here; clone has no captcha) -->
+<div id="cloudflare-turnstile" hidden></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
