@@ -25,6 +25,7 @@ const I18N = {
       rate_limited: "Too many requests. Please try again later.",
       timeout: "Request timed out. Please try again.",
       reddit_auth_required: "Reddit requires authentication for this post. The server owner can configure Reddit API credentials or a cookies file (see README).",
+      facebook_auth_required: "This Facebook post is not accessible without login. The server owner can configure Facebook cookies (see README).",
       unknown: "Something went wrong. Please try again later."
     },
     dl_title: "Preparing your video — just a moment",
@@ -240,7 +241,7 @@ const PLATFORM_CARDS = [
 const KIND_META = {
   yt: { title: "YouTube Video Downloader", sub: "Download YouTube Videos Online Free", ph: "Paste YouTube video link", crumb: "YouTube Video Downloader", pageTitle: "Free YouTube Video Downloader - Download YouTube Videos HD" },
   ins: { title: "Instagram Video Downloader", sub: "Save Videos from Instagram in HD", ph: "Paste Instagram post/reel link (e.g., https://instagram.com/p/xxxx)", crumb: "Instagram Video Downloader", pageTitle: "Free Instagram Video Downloader - Download Instagram Videos HD" },
-  fb: { title: "Facebook Video Downloader", sub: "Download Facebook Reels, Stories & Videos in HD MP4", ph: "Paste Facebook video link (e.g., https://facebook.com/watch/?v=xxxx)", crumb: "Facebook Video Downloader", pageTitle: "Free Facebook Video Downloader - Download Facebook Videos HD" },
+  fb: { title: "Facebook Video Downloader", sub: "Download Facebook Reels, Stories & Videos in HD MP4", ph: "Paste Facebook video link (e.g., https://facebook.com/watch/?v=xxxx)", crumb: "Facebook Video Downloader", pageTitle: "Video Downloader Facebook for Free | VidsSave" },
   tiktok: { title: "TikTok Video Downloader", sub: "Download TikTok videos without watermark, free and easy", ph: "Paste TikTok video link (e.g., https://tiktok.com/@user/video/xxxx)", crumb: "TikTok Video Downloader", pageTitle: "Free TikTok Video Downloader - Download TikTok Videos HD" },
   pin: { title: "Pinterest Video Downloader Online (MP4 & Images)", sub: "Download Pinterest videos, images & GIFs - Quick & Free", ph: "Paste Pinterest video/image link (e.g., https://pinterest.com/pin/xxxx)", crumb: "Pinterest Video Downloader", pageTitle: "Free Pinterest Video Downloader - Download Pinterest Videos & Images" },
   reddit: { title: "Reddit Video Downloader with Audio", sub: "Download Reddit videos with sound merged into one MP4", ph: "Paste Reddit post link (e.g., https://reddit.com/r/xxx/comments/xxx)", crumb: "Reddit", pageTitle: "Reddit Video Downloader with Audio – Save Reddit Videos as MP4" },
@@ -323,6 +324,14 @@ const REDDIT_FAQ_ITEMS = [
   ["Do I need a Reddit account to download Reddit videos?", "No. You only need a public Reddit post link. VidsSave does not require login, cookies, or access to your Reddit account."]
 ];
 
+const FB_FAQ_ITEMS = [
+  ["Can I download Facebook Stories or Live videos?", "Yes — as long as the Story is public or saved as a highlight. Live videos can only be downloaded if they’re available as replays."],
+  ["Do I need to log in to download videos?", "No. You can download Facebook video using just the video link — no account or app required."],
+  ["What video quality is supported?", "You can download Facebook video in its original quality — from SD up to HD (1080p), based on what was uploaded."],
+  ["Is this really free to use?", "Yes! This online facebook video downloader is completely free. No subscriptions, no hidden costs."],
+  ["Can I download multiple videos at once?", "Not yet. For now, videos must be downloaded one by one. Bulk support may come in future updates."]
+];
+
 function renderFaq(items) {
   $("#faq-list").innerHTML = items.map(([q, a]) =>
     `<div class="faq-item"><button type="button" class="faq-q" aria-expanded="false"><span>${q}</span><span class="arrow">▾</span></button><div class="faq-a" hidden>${a}</div></div>`).join("");
@@ -371,6 +380,49 @@ function applyKind() {
         <div class="info-card"><div class="info-icon">🎵</div><h3>Audio Only</h3><p>Extract the separate audio track from a video post as MP3.</p></div>
       </div>`;
     renderFaq(REDDIT_FAQ_ITEMS);
+  } else if (KIND === "fb") {
+    // Facebook page sections (verbatim from vidssave.com/facebook)
+    $("#guide").hidden = true;
+    $("#fastest").hidden = true;
+    $("#how-to").innerHTML = `
+      <h2>How to Use</h2>
+      <h3 class="sub-h">Steps to Download from Mobile App</h3>
+      <div class="steps-row three">
+        <div class="step-card"><div class="step-num">Step 1:</div><p>Open Facebook mobile and find the video. Tap Share in the bottom right.</p></div>
+        <div class="step-card"><div class="step-num">Step 2:</div><p>Choose Copy Link to copy the video's URL.</p></div>
+        <div class="step-card"><div class="step-num">Step 3:</div><p>Go to VidsSave.com, paste the copied link, and allow our tool to analyze it. Once processed, click 'Download' to save your video</p></div>
+      </div>
+      <h3 class="sub-h">Steps to Download from Desktop</h3>
+      <div class="steps-row three">
+        <div class="step-card"><div class="step-num">Step 1:</div><p>On facebook.com, find the video and click Share at the bottom right.</p></div>
+        <div class="step-card"><div class="step-num">Step 2:</div><p>Select Copy link.</p></div>
+        <div class="step-card"><div class="step-num">Step 3:</div><p>Go to VidsSave.com, paste the copied link, wait for the video to be analyzed, and hit Download.</p></div>
+      </div>`;
+    if (!document.querySelector("#why-choose")) {
+      const why = document.createElement("section");
+      why.className = "section";
+      why.id = "why-choose";
+      why.innerHTML = `
+        <h2>Why Choose VidsSave for Facebook Video Downloads?</h2>
+        <p class="section-sub">Save public Facebook videos and Reels with VidsSave. Paste a link, choose an available download option, and save the video directly from your browser.</p>
+        <div class="cards-grid three">
+          <div class="info-card"><div class="info-icon">⚡</div><h3>Quick Downloads</h3><p>Go from a Facebook link to download options in a few simple steps. Download speed depends on your connection and the video size.</p></div>
+          <div class="info-card"><div class="info-icon">🎞️</div><h3>High Quality</h3><p>Choose from the video qualities available for your Facebook link, including HD when supported. Resolution depends on the source video.</p></div>
+          <div class="info-card"><div class="info-icon">📱</div><h3>Mobile &amp; Desktop</h3><p>Use VidsSave in your browser on a phone, tablet, or computer. Save Facebook videos to the device you use every day.</p></div>
+          <div class="info-card"><div class="info-icon">🔓</div><h3>No Login Required</h3><p>Download public Facebook videos without signing in to VidsSave. You do not need to provide your Facebook username or password.</p></div>
+          <div class="info-card"><div class="info-icon">🧩</div><h3>No App Needed</h3><p>Download Facebook videos directly from your browser without installing extra software or a browser extension.</p></div>
+          <div class="info-card"><div class="info-icon">✨</div><h3>Easy to Use</h3><p>Copy the Facebook video link, paste it into VidsSave, and click Download. Then choose an available option to save your video.</p></div>
+        </div>`;
+      $("#what").before(why);
+    }
+    $("#what").innerHTML = `
+      <h2>What You Can Download with VidsSave Facebook Downloader</h2>
+      <div class="cards-grid three">
+        <div class="info-card"><div class="info-icon">🎬</div><h3>Feed Videos</h3><p>Save videos from timeline, groups, or public pages in MP4 format.</p></div>
+        <div class="info-card"><div class="info-icon">🚫</div><h3>No watermark</h3><p>Download Facebook videos without watermark when supported.</p></div>
+        <div class="info-card"><div class="info-icon">🌀</div><h3>Reels &amp; Stories</h3><p>Save public Reels and saved Story highlights in MP4.</p></div>
+      </div>`;
+    renderFaq(FB_FAQ_ITEMS);
   }
 }
 
@@ -552,7 +604,7 @@ async function submit(fromUser) {
   inputEl.value = value;
   updateInputIcon();
   if (!value) { showEmptyAlert(); return; }
-  if (KIND !== "yt" && KIND !== "reddit") { toast(t("platform_only"), "error"); return; }
+  if (KIND !== "yt" && KIND !== "reddit" && KIND !== "fb") { toast(t("platform_only"), "error"); return; }
 
   const now = Date.now();
   if (now - submittingAt < 300) return;
@@ -568,6 +620,9 @@ async function submit(fromUser) {
   if (KIND === "reddit") {
     const ok = /^(https?:\/\/)?([\w-]+\.)*reddit(media)?\.com\/(r|user)\/[^/]+\/comments\/[a-z0-9]+/i.test(value)
       || /^https?:\/\/redd\.it\/[a-z0-9]+/i.test(value);
+    if (!ok) { showError("invalid_url"); return; }
+  } else if (KIND === "fb") {
+    const ok = /^https?:\/\/([\w-]+\.)*facebook\.com\//i.test(value) || /^https?:\/\/fb\.watch\//i.test(value);
     if (!ok) { showError("invalid_url"); return; }
   } else {
     if (value.includes("youtube.com") && (value.includes("/@") || /\/(channel|c)\//.test(value))) {
@@ -645,7 +700,7 @@ function mergeResources(cacheRes, sourceRes) {
   for (const r of cacheRes) {
     // remove same type+quality from source, then unshift cache copy (mirrors original)
     out = out.filter((x) => !(x.type === r.type && x.quality === r.quality));
-    out.unshift({ ...r, isFast: 1, download_mode: r.download_mode || "direct" });
+    out.unshift({ ...r, isFast: KIND === "yt" ? 1 : (r.isFast || 0), download_mode: r.download_mode || "direct" });
     cacheKeys.add(r.type + ":" + r.quality);
   }
   return { resources: out, cacheKeys };

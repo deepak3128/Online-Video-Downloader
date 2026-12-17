@@ -281,7 +281,109 @@ def reddit_cache_key(url: str):
     if vid:
         return "yt:" + vid
     pid = reddit_post_id(url)
-    return "reddit:" + pid if pid else None
+    if pid:
+        return "reddit:" + pid
+    fid = facebook_id_of(url)
+    return "fb:" + fid if fid else None
+
+
+# --------------------------------------------------------------------------- #
+# Facebook (vidssave.com/facebook parity)
+# Public reels/videos often extract without cookies; login-gated posts need
+# FACEBOOK_COOKIES=/path/cookies.txt (or YTDLP_COOKIES), or
+# FACEBOOK_COOKIES_FROM_BROWSER=firefox|chromium.
+# --------------------------------------------------------------------------- #
+FB_HOST_RE = re.compile(r"^(?:https?://)?(?:[\w-]+\.)*(facebook|fb\.watch)\.com/", re.I)
+FB_ID_RE = re.compile(r"(?:v=|reel/|/videos/|story_fbid=|fb\.watch/|/watch\?v=)([A-Za-z0-9_-]+)")
+
+
+def is_facebook_url(url: str) -> bool:
+    u = url or ""
+    return bool(re.match(r"^(?:https?://)?(?:[\w-]+\.)*facebook\.com/", u, re.I)
+                or re.match(r"^(?:https?://)?fb\.watch/", u, re.I))
+
+
+def facebook_id_of(url: str):
+    m = FB_ID_RE.search(url or "")
+    return m.group(1) if m else None
+
+
+def _cookie_opts(prefix: str):
+    """yt-dlp cookie options from env: <PREFIX>_COOKIES / YTDLP_COOKIES file,
+    or <PREFIX>_COOKIES_FROM_BROWSER / YTDLP_COOKIES_FROM_BROWSER."""
+    out = {}
+    cookie_file = os.environ.get(f"{prefix}_COOKIES") or os.environ.get("YTDLP_COOKIES")
+    if cookie_file:
+        out["cookiefile"] = cookie_file
+    else:
+        from_browser = os.environ.get(f"{prefix}_COOKIES_FROM_BROWSER") or os.environ.get("YTDLP_COOKIES_FROM_BROWSER")
+        if from_browser:
+            out["cookiesfrombrowser"] = (from_browser,)
+    return out
+
+
+def _probe_height(url: str):
+    """Probe a direct media URL's height with ffmpeg (FB 'sd' formats carry
+    no width/height metadata; the original site labels them e.g. 240p)."""
+    if not FFMPEG_EXE:
+        return None
+    import subprocess
+    try:
+        r = subprocess.run([FFMPEG_EXE, "-i", url], capture_output=True, text=True, timeout=25)
+        m = re.search(r"Video:.*?(\d{3,4})x(\d{3,4})", r.stderr or "")
+        return int(m.group(2)) if m else None
+    except Exception:
+        return None
+
+
+def parse_facebook(link: str, origin: str):
+    if yt_dlp is None:
+        return {"status": 0, "status_code": "unknown", "msg": "yt-dlp is not installed"}
+    opts = {"quiet": True, "no_warnings": True, "skip_download": True,
+            "socket_timeout": 20, "retries": 2}
+    opts.update(_cookie_opts("FACEBOOK"))
+    if FFMPEG_EXE:
+        opts["ffmpeg_location"] = FFMPEG_EXE
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(link, download=False)
+    except Exception as e:
+        msg = str(e)
+        low = msg.lower()
+        if "cookies" in low or "logged-in" in low or "login" in low:
+            code = "facebook_auth_required"
+        elif "no video found" in low:
+            code = "content_not_found"
+        else:
+            code = map_error(msg)
+        return {"status": 0, "status_code": code, "msg": msg[:300]}
+    if info is None:
+        return {"status": 0, "status_code": "content_not_found", "msg": "content not found"}
+    if info.get("is_live") or info.get("live_status") == "is_live":
+        return {"status": 0, "status_code": "live", "msg": "live video"}
+    page_url = info.get("webpage_url") or link
+    resources = resources_from_info(info, page_url)
+    # Facebook often returns a single metadata-less "sd" mp4 (progressive).
+    seen_urls = {r.get("download_url") for r in resources if r.get("download_url")}
+    for f in info.get("formats") or []:
+        url = f.get("url")
+        if not url or url in seen_urls:
+            continue
+        ext = (f.get("ext") or "").lower()
+        if ext not in ("mp4", "webm", "mov", "m4v"):
+            continue
+        unknown_codec = f.get("vcodec") is None and f.get("acodec") is None
+        progressive = unknown_codec or (f.get("vcodec") not in (None, "none") and f.get("acodec") not in (None, "none"))
+        if not progressive:
+            continue
+        h = f.get("height") or _probe_height(url)
+        resources.append({"type": "video", "quality": f"{h}P" if h else "SD",
+                          "format": ext.upper(), "size": _fmt_size(f), "has_audio": True,
+                          "isFast": 0, "download_url": url, "download_mode": "direct"})
+        seen_urls.add(url)
+    return {"status": 1, "data": {"title": info.get("title") or "", "thumbnail": info.get("thumbnail") or "",
+            "duration": info.get("duration") or 0, "is_live": False, "check_score": 0,
+            "link": link, "resources": resources}}
 
 
 _reddit_token = {"value": None, "expires": 0}
@@ -516,6 +618,12 @@ def parse_link(link: str, origin: str):
             with cache_lock:
                 parse_cache[cache_key] = (time.time(), result["data"])
         return result
+    if is_facebook_url(link):
+        result = parse_facebook(link, origin)
+        if result.get("status") == 1 and cache_key:
+            with cache_lock:
+                parse_cache[cache_key] = (time.time(), result["data"])
+        return result
     vid = video_id_of(link)
     if yt_dlp is None:
         return {"status": 0, "status_code": "unknown", "msg": "yt-dlp is not installed"}
@@ -624,11 +732,11 @@ def run_task(task_id: str, payload: dict):
             opts["external_downloader_args"] = ["-x16", "-s16", "-j16", "-k1M"]
     if FFMPEG_EXE:
         opts["ffmpeg_location"] = FFMPEG_EXE
-    _cookie_file = os.environ.get("REDDIT_COOKIES") or os.environ.get("YTDLP_COOKIES")
-    if _cookie_file:
-        opts["cookiefile"] = _cookie_file
-    elif os.environ.get("REDDIT_COOKIES_FROM_BROWSER"):
-        opts["cookiesfrombrowser"] = (os.environ["REDDIT_COOKIES_FROM_BROWSER"],)
+    for _prefix in ("FACEBOOK", "REDDIT"):
+        _co = _cookie_opts(_prefix)
+        if _co:
+            opts.update(_co)
+            break
 
     def hook(d):
         if t.get("cancelled"):

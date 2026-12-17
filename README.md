@@ -73,9 +73,17 @@ Deliberate differences (the original's private backend cannot be reused):
   app upsell dialogs. The in-memory parse cache replaces their server cache
   (first parse of a video is a cache miss, repeat parses hit the cache and
   merge as “Fast”, exactly like the original two-phase flow).
-- YouTube and **Reddit** (`/reddit`) are functional; other platform nav
-  items render their exact titles/placeholders and explain they aren't
-  implemented.
+- YouTube, **Reddit** (`/reddit`) and **Facebook** (`/facebook`) are
+  functional; other platform nav items render their exact
+  titles/placeholders and explain they aren't implemented.
+- **Facebook** (REA-verified on vidssave.com/facebook): paste a public
+  video/Reel link (`facebook.com/watch`, `/reel/…`, `/<page>/videos/…`,
+  `fb.watch/…`). Public reels/videos parse without login (verified);
+  login-gated posts need `FACEBOOK_COOKIES=/path/cookies.txt` (or
+  `FACEBOOK_COOKIES_FROM_BROWSER=firefox`) and otherwise return a clear
+  “not accessible without login” error. FB's metadata-less `sd` format is
+  labelled by probing its real height with ffmpeg (e.g. `240P`), matching
+  the original's rows.
 - **Reddit** (`vidssave.com/reddit` parity, REA-verified 2026-12-17 — note
   the original currently returns “get resource failed” for tested posts):
   paste a public post link (`reddit.com/r/…/comments/…`, `redd.it/…`).
