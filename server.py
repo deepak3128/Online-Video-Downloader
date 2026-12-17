@@ -580,6 +580,15 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
+    if yt_dlp is None:
+        print("ERROR: yt-dlp is not installed in this Python interpreter.")
+        print("You are probably running system Python instead of the project venv.")
+        print("Fix:")
+        print("  cd /home/deepak/vidssave-clone")
+        print("  . .venv/bin/activate")
+        print("  pip install -r requirements.txt   # first time only")
+        print("  python server.py")
+        raise SystemExit(1)
     ThreadingHTTPServer.allow_reuse_address = True
     try:
         server = ThreadingHTTPServer((HOST, PORT), Handler)
