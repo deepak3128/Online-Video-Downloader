@@ -448,6 +448,9 @@ def parse_reddit(link: str, origin: str):
     cookie_file = os.environ.get("REDDIT_COOKIES") or os.environ.get("YTDLP_COOKIES")
     if cookie_file:
         opts["cookiefile"] = cookie_file
+    from_browser = os.environ.get("REDDIT_COOKIES_FROM_BROWSER")
+    if from_browser and not cookie_file:
+        opts["cookiesfrombrowser"] = (from_browser,)
     if FFMPEG_EXE:
         opts["ffmpeg_location"] = FFMPEG_EXE
     try:
@@ -621,6 +624,11 @@ def run_task(task_id: str, payload: dict):
             opts["external_downloader_args"] = ["-x16", "-s16", "-j16", "-k1M"]
     if FFMPEG_EXE:
         opts["ffmpeg_location"] = FFMPEG_EXE
+    _cookie_file = os.environ.get("REDDIT_COOKIES") or os.environ.get("YTDLP_COOKIES")
+    if _cookie_file:
+        opts["cookiefile"] = _cookie_file
+    elif os.environ.get("REDDIT_COOKIES_FROM_BROWSER"):
+        opts["cookiesfrombrowser"] = (os.environ["REDDIT_COOKIES_FROM_BROWSER"],)
 
     def hook(d):
         if t.get("cancelled"):
