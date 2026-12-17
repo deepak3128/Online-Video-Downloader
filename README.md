@@ -73,8 +73,24 @@ Deliberate differences (the original's private backend cannot be reused):
   app upsell dialogs. The in-memory parse cache replaces their server cache
   (first parse of a video is a cache miss, repeat parses hit the cache and
   merge as “Fast”, exactly like the original two-phase flow).
-- Only the YouTube tool is functional; other platform nav items render
-  their exact titles/placeholders and explain they aren't implemented.
+- YouTube and **Reddit** (`/reddit`) are functional; other platform nav
+  items render their exact titles/placeholders and explain they aren't
+  implemented.
+- **Reddit** (`vidssave.com/reddit` parity, REA-verified 2026-12-17 — note
+  the original currently returns “get resource failed” for tested posts):
+  paste a public post link (`reddit.com/r/…/comments/…`, `redd.it/…`).
+  Video posts offer merged MP4 qualities (video+audio merged, like the
+  original) plus MP3; image posts and galleries offer full-resolution
+  picture downloads. Reddit now blocks unauthenticated API access from
+  most IPs, so configure **one** of:
+  - Reddit OAuth app (recommended): create a *script* app at
+    https://www.reddit.com/prefs/apps, then set
+    `REDDIT_CLIENT_ID=… REDDIT_CLIENT_SECRET=…` (optional
+    `REDDIT_USER_AGENT=…`) and restart. Parses via `oauth.reddit.com`.
+  - Cookies: export `cookies.txt` from a logged-in browser session and set
+    `REDDIT_COOKIES=/path/to/cookies.txt` (passed to yt-dlp).
+  Without either, the page shows a clear “Reddit requires authentication”
+  error if Reddit blocks the server IP (yt-dlp is still tried first).
 - Daily limit: 10 create-tasks/day/IP by default
   (`VIDS_SAVE_DAILY_LIMIT=0` disables), mirroring the original dialog.
 

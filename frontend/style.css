@@ -141,6 +141,7 @@ ul.res-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--border
 /* generic sections */
 .section{max-width:1120px;margin:0 auto;padding:44px 20px 8px;text-align:center}
 .section h2{font-size:32px;margin:0 0 8px}
+.section .sub-h{font-size:22px;margin:28px 0 14px}
 .section-sub{color:#63716d;margin:0 0 24px}
 .cards-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .cards-grid.three{grid-template-columns:repeat(3,1fr)}

@@ -24,6 +24,7 @@ const I18N = {
       content_not_found: "Link not found. This content is no longer available or may have been removed.",
       rate_limited: "Too many requests. Please try again later.",
       timeout: "Request timed out. Please try again.",
+      reddit_auth_required: "Reddit requires authentication for this post. The server owner can configure Reddit API credentials or a cookies file (see README).",
       unknown: "Something went wrong. Please try again later."
     },
     dl_title: "Preparing your video — just a moment",
@@ -242,7 +243,7 @@ const KIND_META = {
   fb: { title: "Facebook Video Downloader", sub: "Download Facebook Reels, Stories & Videos in HD MP4", ph: "Paste Facebook video link (e.g., https://facebook.com/watch/?v=xxxx)", crumb: "Facebook Video Downloader", pageTitle: "Free Facebook Video Downloader - Download Facebook Videos HD" },
   tiktok: { title: "TikTok Video Downloader", sub: "Download TikTok videos without watermark, free and easy", ph: "Paste TikTok video link (e.g., https://tiktok.com/@user/video/xxxx)", crumb: "TikTok Video Downloader", pageTitle: "Free TikTok Video Downloader - Download TikTok Videos HD" },
   pin: { title: "Pinterest Video Downloader Online (MP4 & Images)", sub: "Download Pinterest videos, images & GIFs - Quick & Free", ph: "Paste Pinterest video/image link (e.g., https://pinterest.com/pin/xxxx)", crumb: "Pinterest Video Downloader", pageTitle: "Free Pinterest Video Downloader - Download Pinterest Videos & Images" },
-  reddit: { title: "Reddit Video Downloader with Audio", sub: "Download Reddit videos with sound merged into one MP4", ph: "Paste Reddit post link (e.g., https://reddit.com/r/xxx/comments/xxx)", crumb: "Reddit Video Downloader with Audio", pageTitle: "Free Reddit Video Downloader - Download Reddit Videos with Audio" },
+  reddit: { title: "Reddit Video Downloader with Audio", sub: "Download Reddit videos with sound merged into one MP4", ph: "Paste Reddit post link (e.g., https://reddit.com/r/xxx/comments/xxx)", crumb: "Reddit", pageTitle: "Reddit Video Downloader with Audio – Save Reddit Videos as MP4" },
   threads: { title: "Threads Video Downloader", sub: "Download any public Threads video in HD as an MP4 file", ph: "Paste Threads post link (e.g., https://www.threads.net/@username/post/xxx)", crumb: "Threads Video Downloader", pageTitle: "Free Threads Video Downloader - Download Threads Videos HD" },
   dm: { title: "Dailymotion Video Downloader", sub: "Download Dailymotion videos in HD MP4, fast, free, no watermark", ph: "Paste Dailymotion video link (e.g., https://www.dailymotion.com/video/xxxxxx)", crumb: "Dailymotion Video Downloader", pageTitle: "Free Dailymotion Video Downloader - Download Dailymotion Videos HD" }
 };
@@ -314,6 +315,25 @@ function detectKind() {
 }
 let KIND = detectKind();
 
+const REDDIT_FAQ_ITEMS = [
+  ["What is a Reddit video downloader?", "A Reddit video downloader is an online tool that saves public Reddit videos as MP4 files. VidsSave also merges separate video and audio tracks so your download includes sound."],
+  ["How do I use VidsSave as a Reddit video downloader?", "Copy the Reddit post link, paste it into VidsSave.com, click Download, then choose the quality you want. The Reddit video will be saved as an MP4 file."],
+  ["Can this Reddit video downloader save videos with audio?", "Yes. Reddit often stores video and audio separately, and VidsSave merges both tracks automatically into one MP4 file with sound."],
+  ["Does the Reddit video downloader work on iPhone and Android?", "Yes. Open VidsSave.com in your mobile browser, paste the public Reddit link, and download the MP4 directly to your phone or tablet."],
+  ["Do I need a Reddit account to download Reddit videos?", "No. You only need a public Reddit post link. VidsSave does not require login, cookies, or access to your Reddit account."]
+];
+
+function renderFaq(items) {
+  $("#faq-list").innerHTML = items.map(([q, a]) =>
+    `<div class="faq-item"><button type="button" class="faq-q" aria-expanded="false"><span>${q}</span><span class="arrow">▾</span></button><div class="faq-a" hidden>${a}</div></div>`).join("");
+  $$(".faq-q").forEach((btn) => btn.addEventListener("click", () => {
+    const item = btn.parentElement;
+    const open = item.classList.toggle("open");
+    btn.setAttribute("aria-expanded", String(open));
+    item.querySelector(".faq-a").hidden = !open;
+  }));
+}
+
 function applyKind() {
   const meta = KIND_META[KIND] || KIND_META.yt;
   document.title = meta.pageTitle;
@@ -325,6 +345,33 @@ function applyKind() {
   input.setAttribute("aria-label", meta.ph);
   $$("#main-nav a").forEach((a) => a.classList.toggle("active", a.dataset.kind === KIND));
   $("#trick-url").textContent = `${location.origin}/watch?v=dQw4w9WgXcQ`;
+  if (KIND === "reddit") {
+    // Reddit page sections (verbatim from vidssave.com/reddit)
+    $("#guide").hidden = true;
+    $("#fastest").hidden = true;
+    $("#how-to").innerHTML = `
+      <h2>How to Use</h2>
+      <h3 class="sub-h">Steps to Download from Mobile App</h3>
+      <div class="steps-row three">
+        <div class="step-card"><div class="step-num">Step 1:</div><p>Open the Reddit app and find the post with the video you want to save. Tap the Share button below the post.</p></div>
+        <div class="step-card"><div class="step-num">Step 2:</div><p>Select 'Copy Link' to copy the Reddit post URL to your clipboard.</p></div>
+        <div class="step-card"><div class="step-num">Step 3:</div><p>Go to VidsSave.com, paste the copied link, and our tool will merge the video and audio into one MP4. Click 'Download' to save it.</p></div>
+      </div>
+      <h3 class="sub-h">Steps to Download from Desktop</h3>
+      <div class="steps-row three">
+        <div class="step-card"><div class="step-num">Step 1:</div><p>On reddit.com, find the post with the video you want to download. Click 'Share' below the post.</p></div>
+        <div class="step-card"><div class="step-num">Step 2:</div><p>Select 'Copy link' to copy the post URL.</p></div>
+        <div class="step-card"><div class="step-num">Step 3:</div><p>Go to VidsSave.com, paste the copied link, wait for the video to be analyzed and merged with audio, then hit Download.</p></div>
+      </div>`;
+    $("#what").innerHTML = `
+      <h2>What You Can Download with VidsSave Reddit Downloader</h2>
+      <div class="cards-grid three">
+        <div class="info-card"><div class="info-icon">🎬</div><h3>Videos with Audio</h3><p>Reddit stores video and audio separately. VidsSave merges them automatically so you always get sound.</p></div>
+        <div class="info-card"><div class="info-icon">🖼️</div><h3>Images &amp; Galleries</h3><p>Save image posts and every picture in a gallery post at full resolution.</p></div>
+        <div class="info-card"><div class="info-icon">🎵</div><h3>Audio Only</h3><p>Extract the separate audio track from a video post as MP3.</p></div>
+      </div>`;
+    renderFaq(REDDIT_FAQ_ITEMS);
+  }
 }
 
 /* ---------------- static content render ---------------- */
@@ -333,14 +380,7 @@ function renderStatic() {
     `<a href="${href}" data-kind="${kind}" class="${kind === "yt" ? "active" : ""}">${ICONS[icon] || ""}<span>${name}</span></a>`).join("");
   $("#platform-cards").innerHTML = PLATFORM_CARDS.map(([name, desc, icon, href, color]) =>
     `<a class="platform-card" href="${href}"><div class="platform-icon" style="background:${color}14">${ICONS[icon]}</div><h3>${name}</h3><p>${desc}</p></a>`).join("");
-  $("#faq-list").innerHTML = FAQ_ITEMS.map(([q, a], i) =>
-    `<div class="faq-item"><button type="button" class="faq-q" aria-expanded="false"><span>${q}</span><span class="arrow">▾</span></button><div class="faq-a" hidden>${a}</div></div>`).join("");
-  $$(".faq-q").forEach((btn) => btn.addEventListener("click", () => {
-    const item = btn.parentElement;
-    const open = item.classList.toggle("open");
-    btn.setAttribute("aria-expanded", String(open));
-    item.querySelector(".faq-a").hidden = !open;
-  }));
+  renderFaq(FAQ_ITEMS);
   $("#footer-columns").innerHTML = FOOTER_COLS.map(([h, links]) =>
     `<div class="footer-col"><h4>${h}</h4>${links.map(([n, href]) => `<a href="${href}" ${href.startsWith("#") ? "" : ""}>${n}</a>`).join("")}</div>`).join("");
 
@@ -512,7 +552,7 @@ async function submit(fromUser) {
   inputEl.value = value;
   updateInputIcon();
   if (!value) { showEmptyAlert(); return; }
-  if (KIND !== "yt") { toast(t("platform_only"), "error"); return; }
+  if (KIND !== "yt" && KIND !== "reddit") { toast(t("platform_only"), "error"); return; }
 
   const now = Date.now();
   if (now - submittingAt < 300) return;
@@ -525,11 +565,17 @@ async function submit(fromUser) {
     await runKeywordSearch(value);
     return;
   }
-  if (value.includes("youtube.com") && (value.includes("/@") || /\/(channel|c)\//.test(value))) {
-    toast(t("channel_download_tips"), "error");
-    return;
+  if (KIND === "reddit") {
+    const ok = /^(https?:\/\/)?([\w-]+\.)*reddit(media)?\.com\/(r|user)\/[^/]+\/comments\/[a-z0-9]+/i.test(value)
+      || /^https?:\/\/redd\.it\/[a-z0-9]+/i.test(value);
+    if (!ok) { showError("invalid_url"); return; }
+  } else {
+    if (value.includes("youtube.com") && (value.includes("/@") || /\/(channel|c)\//.test(value))) {
+      toast(t("channel_download_tips"), "error");
+      return;
+    }
+    if (!isYouTubeUrl(value)) { showError("invalid_url"); return; }
   }
-  if (!isYouTubeUrl(value)) { showError("invalid_url"); return; }
 
   parseController?.abort();
   const ctrl = new AbortController();
@@ -637,7 +683,9 @@ function renderResult(data, opts = {}) {
   $("#show-more-btn").hidden = !(videos.length > 5 || audios.length > 5 || pictures.length > 5);
 
   const groups = [];
-  const order = [["video", videos], ["audio", audios], ["picture", pictures]];
+  const order = KIND === "reddit"
+    ? [["video", videos], ["picture", pictures], ["audio", audios]]
+    : [["video", videos], ["audio", audios], ["picture", pictures]];
   for (const [type, list] of order) {
     if (list.length) groups.push(groupHtml(type, list, data));
   }
